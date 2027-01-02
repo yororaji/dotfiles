@@ -224,11 +224,10 @@ in
         touch "$out"
       '';
 
-  wbin =
-    pkgs.runCommand "wbin-remove-check" { nativeBuildInputs = [ pkgs.python3 ]; } ''
-      python3 ${../../..}/nix/checks/wbin.py
-      touch "$out"
-    '';
+  wbin = pkgs.runCommand "wbin-remove-check" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+    python3 ${../../..}/nix/checks/wbin.py
+    touch "$out"
+  '';
 
   nixfmt =
     pkgs.runCommand "nixfmt-check"
