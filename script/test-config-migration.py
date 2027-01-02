@@ -120,6 +120,20 @@ class ConfigMigration(unittest.TestCase):
         self.assertTrue(self.new.is_file())
         self.assertFalse(self.old.exists())
 
+    def test_creator_preserves_git_lookup_diagnostic_and_allows_manual_input(self):
+        bin_dir = self.home / "bin"
+        bin_dir.mkdir()
+        git = bin_dir / "git"
+        git.write_text('#!/bin/sh\nprintf "partial-value\\n"\nprintf "fatal: synthetic Git configuration parse error\\n" >&2\nexit 128\n')
+        git.chmod(0o755)
+        env = dict(self.env, USER="synthetic", PATH=str(bin_dir) + os.pathsep + self.env["PATH"])
+        result = subprocess.run(["bash", str(ROOT / "script/create-user-toml.sh")],
+                                env=env, input="\n" * 20, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("fatal: synthetic Git configuration parse error", result.stderr)
+        self.assertIn("Git default lookup failed (exit 128)", result.stderr)
+        self.assertNotIn("partial-value", self.new.read_text())
+
     def test_creator_refuses_legacy_before_prompting(self):
         self.seed(self.old)
         result = subprocess.run(["bash", str(ROOT / "script/create-user-toml.sh")],
