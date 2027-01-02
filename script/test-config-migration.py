@@ -35,13 +35,27 @@ class ConfigMigration(unittest.TestCase):
         self.assertFalse(self.old.exists())
         self.assertEqual(self.new.read_bytes(), original)
         self.assertEqual(stat.S_IMODE(self.new.stat().st_mode), 0o600)
-        self.assertEqual(self.run_migration().returncode, 0)
+        rerun = self.run_migration()
+        self.assertEqual(rerun.returncode, 0, rerun.stderr)
+        self.assertEqual(rerun.stdout.splitlines(), ["NO CHANGE: user.toml is already at the new path."])
         self.assertEqual(self.new.read_bytes(), original)
 
     def test_absent_config_is_noop(self):
         result = self.run_migration()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(self.new.parent.exists())
+        self.assertEqual(result.stdout.splitlines(), ["SKIP: no standalone user.toml to migrate."])
+
+    def test_no_source_does_not_require_unused_destination_parent(self):
+        (self.home / ".config").mkdir()
+        parent = self.new.parent.parent
+        elsewhere = self.home / "elsewhere"
+        elsewhere.mkdir()
+        parent.symlink_to(elsewhere)
+        result = self.run_migration()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["SKIP: no standalone user.toml to migrate."])
+        self.assertEqual(list(elsewhere.iterdir()), [])
 
     def test_conflict_preserves_both(self):
         self.seed(self.old, "old\n")
@@ -105,6 +119,20 @@ class ConfigMigration(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(self.new.is_file())
         self.assertFalse(self.old.exists())
+
+    def test_creator_preserves_git_lookup_diagnostic_and_allows_manual_input(self):
+        bin_dir = self.home / "bin"
+        bin_dir.mkdir()
+        git = bin_dir / "git"
+        git.write_text('#!/bin/sh\nprintf "partial-value\\n"\nprintf "fatal: synthetic Git configuration parse error\\n" >&2\nexit 128\n')
+        git.chmod(0o755)
+        env = dict(self.env, USER="synthetic", PATH=str(bin_dir) + os.pathsep + self.env["PATH"])
+        result = subprocess.run(["bash", str(ROOT / "script/create-user-toml.sh")],
+                                env=env, input="\n" * 20, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("fatal: synthetic Git configuration parse error", result.stderr)
+        self.assertIn("Git default lookup failed (exit 128)", result.stderr)
+        self.assertNotIn("partial-value", self.new.read_text())
 
     def test_creator_refuses_legacy_before_prompting(self):
         self.seed(self.old)

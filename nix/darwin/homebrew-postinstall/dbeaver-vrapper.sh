@@ -5,13 +5,8 @@ dbeaver_features="/Applications/DBeaver.app/Contents/Eclipse/features"
 vrapper_update_site="file://${1:?Usage: $0 <vrapper-update-site>}"
 vrapper_feature="net.sourceforge.vrapper.feature.group"
 
-if /usr/bin/pgrep -f '[D]Beaver.app/Contents/MacOS/dbeaver' >/dev/null; then
-  echo "DBeaver is running. Quit DBeaver before retrying this postinstall." >&2
-  exit 1
-fi
-
 if [ ! -x "$dbeaver_executable" ]; then
-  echo "DBeaver p2 launcher was not found at $dbeaver_executable." >&2
+  echo "DBeaver p2 launcher was not found at $dbeaver_executable. Reinstall DBeaver before retrying." >&2
   exit 1
 fi
 
@@ -19,6 +14,11 @@ if /usr/bin/find "$dbeaver_features" -maxdepth 1 -name 'net.sourceforge.vrapper_
   | /usr/bin/grep -q .; then
   echo "Vrapper is already installed; skipping."
   exit 0
+fi
+
+if /usr/bin/pgrep -f '[D]Beaver.app/Contents/MacOS/dbeaver' >/dev/null; then
+  echo "DBeaver is running. Quit DBeaver before retrying this postinstall." >&2
+  exit 1
 fi
 
 "$dbeaver_executable" \

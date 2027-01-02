@@ -31,7 +31,15 @@ get_git_config_value() {
     return 0
   fi
 
-  git config --get "$key" 2>/dev/null || true
+  local value status
+  if value="$(git config --get "$key")"; then
+    printf '%s' "$value"
+  else
+    status=$?
+    if [ "$status" -ne 1 ]; then
+      printf 'Git default lookup failed (exit %s); enter %s manually.\n' "$status" "$key" >&2
+    fi
+  fi
 }
 
 build_features_toml() {

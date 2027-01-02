@@ -52,7 +52,7 @@ standalone 入力の正本は `~/.config/yororaji/dotfiles/user.toml` です。N
 mise run migrate
 ```
 
-旧 `~/.config/nix/user.toml` だけが存在するとき、内容・権限を保って新パスへ移動します。旧新の両方がある場合、通常ファイル以外の場合、親ディレクトリが symlink の場合は上書きせず停止します。移行済み、または standalone 設定を持たない private 構成では再実行しても変更しません。旧パスを読む fallback や複製は作りません。新規セットアップも旧ファイルがある場合は先に移行を要求します。
+旧 `~/.config/nix/user.toml` だけが存在するとき、内容・権限を保って新パスへ移動します。旧新の両方がある場合、対象が通常ファイル以外の場合、移動が必要なのに親ディレクトリが symlink の場合は上書きせず停止します。移行済み、または standalone 設定がなければ、変更しなかった理由を1行表示して正常終了します。旧パスを読む fallback や複製は作りません。新規セットアップも旧ファイルがある場合は先に移行を要求します。
 
 private overlay を利用する場合は、両 repo の変更をマージし、両 checkout の `main` を更新してから、**private の `mise run migrate` → public の `mise run migrate` → private の通常の `mise run rebuild` → private の `mise run verify:config-paths`** の順で実行します。private のユーザー設定は引き続き repo 内が正本です。public 側の rebuild は実行しません。
 

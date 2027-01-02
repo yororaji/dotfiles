@@ -15,3 +15,6 @@ To remove a command link:
 ```sh
 wbin rm <command-name>
 ```
+
+Removing an already absent command succeeds without changing anything. Broken
+symbolic links are removed; ordinary files are not.
