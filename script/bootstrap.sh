@@ -87,6 +87,6 @@ for file in "${files_to_backup[@]}"; do
 done
 
 echo "[5/5] Running first nix-darwin switch..."
-sudo "$(command -v nix)" run nix-darwin -- switch --impure --flake "path:${repo_dir}#${bootstrap_user}-aarch64-darwin" --override-input user-config "path:${HOME}/.config/nix"
+sudo "$(command -v nix)" run nix-darwin -- switch --impure --flake "path:${repo_dir}#${bootstrap_user}-aarch64-darwin" --override-input user-config "path:${HOME}/.config/yororaji/dotfiles"
 
 echo "=== Bootstrap complete! ==="

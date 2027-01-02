@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 set -eu
 
-target_dir="${HOME}/.config/nix"
+target_dir="${HOME}/.config/yororaji/dotfiles"
 target_file="${target_dir}/user.toml"
+
+# Do not create a second source of truth during the one-time path migration.
+if [ -e "${HOME}/.config/nix/user.toml" ] || [ -L "${HOME}/.config/nix/user.toml" ]; then
+  echo "Legacy user.toml exists; run mise run migrate before setup." >&2
+  exit 1
+fi
 
 trim() {
   local value="$1"
@@ -115,7 +121,7 @@ prompt_enabled_install_features() {
   printf '%s' "$selected"
 }
 
-echo "Create ~/.config/nix/user.toml interactively"
+echo "Create ~/.config/yororaji/dotfiles/user.toml interactively"
 
 if [ -f "$target_file" ]; then
   printf 'The target file already exists:\n' >&2

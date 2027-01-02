@@ -1,6 +1,6 @@
 # Optional Features
 
-一部のアプリは既定で無効化されており、`~/.config/nix/user.toml`（または `lib.mkDarwinSystem`）の `enabledInstallFeatures` に追加して次回の rebuild で導入します。許可される名前は `nix/install-features.nix` と一致します。
+一部のアプリは既定で無効化されており、`~/.config/yororaji/dotfiles/user.toml`（または `lib.mkDarwinSystem`）の `enabledInstallFeatures` に追加して次回の rebuild で導入します。許可される名前は `nix/install-features.nix` と一致します。
 
 | Feature          | 内容                                         | 補足                                        |
 | :--------------- | :------------------------------------------- | :------------------------------------------ |
