@@ -587,7 +587,15 @@ in
         export TEST_PACKAGE_UPDATE_FLAGS='{"enabled-package-a":false,"enabled-package-b":false}'
         ${script} > "$TMPDIR/all-disabled-output"
         test ! -s "$TEST_UPDATE_LOG"
-        grep -Fq 'No GitHub packages enabled for bulk updates' "$TMPDIR/all-disabled-output"
+        test "$(cat "$TMPDIR/all-disabled-output")" = 'No GitHub packages enabled for bulk updates'
+
+        export TEST_PACKAGE_UPDATE_FLAGS='{}'
+        if ${script} > "$TMPDIR/empty-output" 2>&1; then
+          echo "Empty package declarations must be rejected" >&2
+          exit 1
+        fi
+        test ! -s "$TEST_UPDATE_LOG"
+        grep -Fq 'restore required packages' "$TMPDIR/empty-output"
 
         touch "$out"
       '';

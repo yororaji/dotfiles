@@ -32,13 +32,14 @@ package_update_flags=$(
 )
 
 if [[ "$(jq 'length' <<< "$package_update_flags")" -eq 0 ]]; then
-  printf '%s\n' 'No GitHub packages found' >&2
+  printf '%s\n' 'GitHub package declarations are empty; restore required packages before updating.' >&2
   exit 1
 fi
 
 enabled_count=$(jq '[.[] | select(. == true)] | length' <<< "$package_update_flags")
 if [[ "$enabled_count" -eq 0 ]]; then
   printf '%s\n' 'No GitHub packages enabled for bulk updates'
+  exit 0
 fi
 
 while IFS=$'\t' read -r package update_with_bulk_updater; do

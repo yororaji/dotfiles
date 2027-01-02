@@ -35,13 +35,27 @@ class ConfigMigration(unittest.TestCase):
         self.assertFalse(self.old.exists())
         self.assertEqual(self.new.read_bytes(), original)
         self.assertEqual(stat.S_IMODE(self.new.stat().st_mode), 0o600)
-        self.assertEqual(self.run_migration().returncode, 0)
+        rerun = self.run_migration()
+        self.assertEqual(rerun.returncode, 0, rerun.stderr)
+        self.assertEqual(rerun.stdout.splitlines(), ["NO CHANGE: user.toml is already at the new path."])
         self.assertEqual(self.new.read_bytes(), original)
 
     def test_absent_config_is_noop(self):
         result = self.run_migration()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(self.new.parent.exists())
+        self.assertEqual(result.stdout.splitlines(), ["SKIP: no standalone user.toml to migrate."])
+
+    def test_no_source_does_not_require_unused_destination_parent(self):
+        (self.home / ".config").mkdir()
+        parent = self.new.parent.parent
+        elsewhere = self.home / "elsewhere"
+        elsewhere.mkdir()
+        parent.symlink_to(elsewhere)
+        result = self.run_migration()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["SKIP: no standalone user.toml to migrate."])
+        self.assertEqual(list(elsewhere.iterdir()), [])
 
     def test_conflict_preserves_both(self):
         self.seed(self.old, "old\n")

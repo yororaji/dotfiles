@@ -106,11 +106,18 @@ class VrapperPostinstall(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(self.arguments.exists(), "installed Vrapper must not be installed again")
 
-    def test_running_application_aborts_before_installing(self):
+    def test_running_application_with_installed_feature_is_noop(self):
         (self.features / "net.sourceforge.vrapper_0.74.0").mkdir()
+        result = self.run_postinstall(PGREP_EXIT="0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["Vrapper is already installed; skipping."])
+        self.assertFalse(self.arguments.exists())
+
+    def test_running_application_aborts_before_installing(self):
         result = self.run_postinstall(PGREP_EXIT="0")
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(self.arguments.exists())
+        self.assertIn("Quit DBeaver", result.stderr)
 
     def test_missing_launcher_aborts(self):
         self.launcher.unlink()

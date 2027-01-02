@@ -58,13 +58,13 @@ case "$action" in
       exit 1
     fi
 
-    if [ ! -e "$link_path" ]; then
-      echo "Error: command does not exist in workspace/bin: $command_name" >&2
-      exit 1
+    if [ ! -e "$link_path" ] && [ ! -L "$link_path" ]; then
+      echo "SKIP: command is already absent: $command_name"
+      exit 0
     fi
 
     if [ ! -L "$link_path" ]; then
-      echo "Error: target is not a symbolic link: $link_path" >&2
+      echo "Error: target is not a symbolic link: $link_path. Remove or move it manually if intended." >&2
       exit 1
     fi
 
