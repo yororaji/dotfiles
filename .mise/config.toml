@@ -12,7 +12,7 @@ run = "nix flake check --no-build --no-update-lock-file"
 
 [tasks.rebuild]
 description = "Apply nix-darwin configuration"
-run = "sudo darwin-rebuild switch --impure --flake path:.#${USER}-aarch64-darwin --override-input user-config path:${HOME}/.config/nix"
+run = "sudo darwin-rebuild switch --impure --flake path:.#${USER}-aarch64-darwin --override-input user-config path:${HOME}/.config/yororaji/dotfiles"
 depends_post = ["post-rebuild-agent-browser"]
 
 [tasks.brew-cleanup]
@@ -27,3 +27,11 @@ run = "agent-browser install"
 [tasks."mise:install-global"]
 description = "Install globally configured mise tools"
 run = "mise install -C ${HOME}"
+
+[tasks.migrate]
+description = "Move the standalone user.toml to the dotfiles-owned config directory"
+run = "bash script/migrate-config.sh"
+
+[tasks."test:config-migration"]
+description = "Test configuration path migration with synthetic homes"
+run = "python3 script/test-config-migration.py"

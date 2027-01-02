@@ -7,7 +7,7 @@ let
       fieldName,
     }:
     if !(builtins.isList value) then
-      throw "${fieldName} in ~/.config/nix/user.toml must be an array (list)"
+      throw "${fieldName} in ~/.config/yororaji/dotfiles/user.toml must be an array (list)"
     else
       let
         invalid = builtins.filter (
@@ -15,7 +15,7 @@ let
         ) value;
       in
       if invalid != [ ] then
-        throw "${fieldName} in ~/.config/nix/user.toml contains unsupported values: ${builtins.toJSON invalid}. Allowed values: ${builtins.concatStringsSep ", " allowlist}"
+        throw "${fieldName} in ~/.config/yororaji/dotfiles/user.toml contains unsupported values: ${builtins.toJSON invalid}. Allowed values: ${builtins.concatStringsSep ", " allowlist}"
       else
         value;
 
@@ -35,7 +35,7 @@ let
         )
       )
     else
-      throw "${fieldName} in ~/.config/nix/user.toml must be a table (attrset)";
+      throw "${fieldName} in ~/.config/yororaji/dotfiles/user.toml must be a table (attrset)";
 in
 {
   inherit sanitizeStringListAllowlist sanitizeStringAttrsAllowlist;

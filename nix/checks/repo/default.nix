@@ -210,6 +210,20 @@ in
         touch "$out"
       '';
 
+  config-migration =
+    pkgs.runCommand "config-migration-check"
+      {
+        nativeBuildInputs = [
+          pkgs.bash
+          pkgs.python3
+          pkgs.git
+        ];
+      }
+      ''
+        python3 ${../../..}/script/test-config-migration.py
+        touch "$out"
+      '';
+
   nixfmt =
     pkgs.runCommand "nixfmt-check"
       {

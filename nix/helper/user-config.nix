@@ -10,7 +10,7 @@ let
     if builtins.pathExists configPath then
       fromTOML (builtins.readFile configPath)
     else
-      throw "user.toml not found at ${toString configPath}; pass --override-input user-config path:$HOME/.config/nix";
+      throw "user.toml not found at ${toString configPath}; pass --override-input user-config path:$HOME/.config/yororaji/dotfiles";
 
   requiredString =
     {
@@ -18,7 +18,7 @@ let
       fieldName,
     }:
     if !(builtins.hasAttr fieldName config) then
-      throw "${fieldName} is required in ~/.config/nix/user.toml"
+      throw "${fieldName} is required in ~/.config/yororaji/dotfiles/user.toml"
     else
       let
         value = config.${fieldName};
@@ -26,18 +26,18 @@ let
       if builtins.isString value && value != "" then
         value
       else
-        throw "${fieldName} in ~/.config/nix/user.toml must be a non-empty string";
+        throw "${fieldName} in ~/.config/yororaji/dotfiles/user.toml must be a non-empty string";
 
   requiredGitIdentity =
     config:
     if !(builtins.hasAttr "gitIdentity" config) then
-      throw "gitIdentity is required in ~/.config/nix/user.toml"
+      throw "gitIdentity is required in ~/.config/yororaji/dotfiles/user.toml"
     else
       let
         value = config.gitIdentity;
       in
       if !(builtins.isAttrs value) then
-        throw "gitIdentity in ~/.config/nix/user.toml must be a table (attrset)"
+        throw "gitIdentity in ~/.config/yororaji/dotfiles/user.toml must be a table (attrset)"
       else
         {
           name = requiredString {
